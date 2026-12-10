@@ -388,7 +388,7 @@ fun StudioScreen(
       RecordActionControls(
         isRecording = recorderState.isRecording,
         isPaused = recorderState.isPaused,
-        isReady = modelSetupState is ModelSetupState.Ready,
+        isReady = modelSetupState is ModelSetupState.Ready || modelSetupState is ModelSetupState.Error,
         isInitializing = recorderState.isInitializingRecognizer,
         onStart = onStartRecording,
         onTogglePause = onTogglePause,

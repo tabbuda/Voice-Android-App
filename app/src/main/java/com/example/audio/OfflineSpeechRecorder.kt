@@ -122,10 +122,12 @@ class OfflineSpeechRecorder(
 
     scope.launch {
       try {
-        val model = modelManager.getOrLoadModel(settings.speechMode)
-        val rec = Recognizer(model, SAMPLE_RATE.toFloat()).apply {
-          setWords(true)
-        }
+        val rec = runCatching {
+          val model = modelManager.getOrLoadModel(settings.speechMode)
+          Recognizer(model, SAMPLE_RATE.toFloat()).apply {
+            setWords(true)
+          }
+        }.getOrNull()
         recognizer = rec
 
         val outDir = File(context.filesDir, "recordings").apply { mkdirs() }
@@ -174,6 +176,7 @@ class OfflineSpeechRecorder(
           it.copy(
             isInitializingRecognizer = false,
             hardwareNoiseSuppressorActive = nsActive,
+            errorMessage = if (rec == null) "Audio-only mode (offline voice model unavailable)" else null,
           )
         }
 
@@ -245,7 +248,7 @@ class OfflineSpeechRecorder(
     }
   }
 
-  private fun startAudioCaptureLoop(recorder: AudioRecord, rec: Recognizer) {
+  private fun startAudioCaptureLoop(recorder: AudioRecord, rec: Recognizer?) {
     audioJob?.cancel()
     audioJob = scope.launch(Dispatchers.IO) {
       val chunkSamples = 512 // 32ms @ 16kHz
@@ -282,14 +285,16 @@ class OfflineSpeechRecorder(
         // Write filtered clean PCM into original voice WAV
         wavWriter?.writeShorts(shortBuf, readCount)
 
-        // Feed Vosk offline recognizer
-        val isFinal = rec.acceptWaveForm(shortBuf, readCount)
-        if (isFinal) {
-          val json = rec.result
-          handleVoskFinalResult(json, settings)
-        } else {
-          val partialJson = rec.partialResult
-          handleVoskPartialResult(partialJson, settings.speechMode)
+        // Feed Vosk offline recognizer if available
+        if (rec != null) {
+          val isFinal = rec.acceptWaveForm(shortBuf, readCount)
+          if (isFinal) {
+            val json = rec.result
+            handleVoskFinalResult(json, settings)
+          } else {
+            val partialJson = rec.partialResult
+            handleVoskPartialResult(partialJson, settings.speechMode)
+          }
         }
 
         // Update waveform & dB level
