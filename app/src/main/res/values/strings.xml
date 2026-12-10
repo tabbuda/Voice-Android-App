@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">BolScript</string>
+    <string name="studio_tagline">Offline Hinglish Voice &amp; Script Studio</string>
+    <string name="nav_studio">Studio</string>
+    <string name="nav_scripts">Scripts</string>
+    <string name="nav_settings">Filter</string>
+    <string name="mic_permission_title">Microphone Permission Needed</string>
+    <string name="mic_permission_body">BolScript runs 100% offline on your phone. Allow microphone access to record clean voice and write your Hinglish script.</string>
+    <string name="grant_permission">Allow Microphone</string>
+    <string name="recording_channel_name">Active Recording</string>
+    <string name="recording_notif_title">BolScript Recording Active</string>
+    <string name="recording_notif_text">Continuous offline Hinglish capture running</string>
+</resources>

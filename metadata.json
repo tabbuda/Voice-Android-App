@@ -1,0 +1,8 @@
+{
+  "name": "Remix BolScript",
+  "description": "100% offline Hinglish voice recorder and expressive script studio with silence detection, noise filtering, timestamp sync, and TTS preview.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
